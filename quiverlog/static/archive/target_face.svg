@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- QuiverLog 10-zone outdoor-style face (equal radial width). Not used in UI; kept for future reuse. -->
+<svg class="target-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="0" y="0" width="220" height="220" fill="#0f1419"/>
+  <circle cx="110" cy="110" r="100" fill="#f4f4f4" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="90" fill="#f4f4f4" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="80" fill="#1a1a1a" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="70" fill="#1a1a1a" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="60" fill="#2d7dd9" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="50" fill="#2d7dd9" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="40" fill="#c62828" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="30" fill="#c62828" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="20" fill="#d4af00" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="10" fill="#e8c100" stroke="#0d0d0d" stroke-width="0.6"/>
+  <circle cx="110" cy="110" r="80" fill="none" stroke="#eaeaea" stroke-width="1.2"/>
+  <line x1="105" y1="110" x2="115" y2="110" stroke="#111" stroke-width="1.2"/>
+  <line x1="110" y1="105" x2="110" y2="115" stroke="#111" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}New session — QuiverLog{% endblock %}
+{% block body %}
+<h1>New session</h1>
+<form method="post" class="card">
+  {{ form.hidden_tag() }}
+  <div class="field">
+    {{ form.title.label(class="label") }}
+    {{ form.title(placeholder="e.g. Club Tuesday — leave blank for “Training”") }}
+    <div class="small">Shown as <strong>Training</strong> if empty; date is always appended automatically.</div>
+  </div>
+  <div class="field">
+    {{ form.session_date.label(class="label") }}
+    {{ form.session_date() }}
+    <div class="small">Defaults to today; use this if you’re logging a past session.</div>
+    {% for e in form.session_date.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="field">
+    {{ form.venue.label(class="label") }}
+    {{ form.venue() }}
+    {% for e in form.venue.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="field">
+    {{ form.target_size.label(class="label") }}
+    {{ form.target_size() }}
+    {% for e in form.target_size.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="field">
+    {{ form.target_size_note.label(class="label") }}
+    {{ form.target_size_note(placeholder="If custom — face type / size") }}
+    {% for e in form.target_size_note.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="field">
+    {{ form.distance_m.label(class="label") }}
+    {{ form.distance_m(step="0.5") }}
+    {% for e in form.distance_m.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="field">
+    {{ form.arrows_per_pass.label(class="label") }}
+    {{ form.arrows_per_pass() }}
+    {% for e in form.arrows_per_pass.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="field">
+    {{ form.goal_type.label(class="label") }}
+    {{ form.goal_type(id="goal-type-select") }}
+    {% for e in form.goal_type.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="field" id="goal-value-wrap">
+    {{ form.goal_value.label(class="label") }}
+    {{ form.goal_value(step="0.1", id="goal-value-input") }}
+    <div class="small" id="goal-value-help">How many arrows, or what total ring score you want to reach.</div>
+    {% for e in form.goal_value.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  </div>
+  <button type="submit" class="btn btn-block">{{ form.submit.label.text }}</button>
+</form>
+<script>
+(function () {
+  var sel = document.getElementById("goal-type-select");
+  var wrap = document.getElementById("goal-value-wrap");
+  var help = document.getElementById("goal-value-help");
+  if (!sel || !wrap) return;
+  function sync() {
+    var rec = sel.value === "record_average";
+    wrap.style.display = rec ? "none" : "";
+    if (help) help.textContent = rec ? "" : "How many arrows, or what total ring score you want to reach.";
+  }
+  sel.addEventListener("change", sync);
+  sync();
+})();
+</script>
+{% endblock %}

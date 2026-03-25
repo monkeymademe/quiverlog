@@ -1,0 +1,13 @@
+<form id="pass-delete-form" method="post" action="{{ pass_delete_form_action }}">
+  {{ pass_delete_form.hidden_tag() }}
+</form>
+<div class="modal-backdrop" id="pass-delete-modal" hidden role="presentation">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pass-delete-title" tabindex="-1">
+    <h2 class="modal-title" id="pass-delete-title">Delete this pass?</h2>
+    <p class="modal-body">All scores for this pass will be removed. If you uploaded a photo, it will be deleted. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="pass-delete-cancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="pass-delete-confirm">Delete</button>
+    </div>
+  </div>
+</div>

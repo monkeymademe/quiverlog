@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ shooting_session.label_with_date }} — QuiverLog{% endblock %}
+{% block body %}
+<h1>{{ shooting_session.label_with_date }}</h1>
+<div class="card card-muted">
+  <div><strong>Venue:</strong> {% if shooting_session.venue == 'indoor' %}Indoor{% else %}Outdoor{% endif %}</div>
+  <div><strong>Target:</strong> {{ shooting_session.target_size }}{% if shooting_session.target_size == 'custom' and shooting_session.target_size_note %} — {{ shooting_session.target_size_note }}{% endif %}</div>
+  <div><strong>Distance:</strong> {{ '%g'|format(shooting_session.distance_m) }} m</div>
+  <div><strong>Arrows per pass (default):</strong> {{ shooting_session.arrows_per_pass }}</div>
+  <div><strong>Goal:</strong>
+    {% if goal.goal_type == 'total_arrows' %}Shoot {{ '%g'|format(goal.goal_value) }} arrows
+    {% elif goal.goal_type == 'session_total_rings' %}Reach {{ '%g'|format(goal.goal_value) }} rings
+    {% else %}Record session average (no target){% endif %}
+  </div>
+</div>
+
+{% include "sessions/_session_summary_card.html" %}
+
+<h2>Passes</h2>
+{% if shooting_session.status == 'active' %}
+<form method="post" action="{{ url_for('sessions.pass_new', session_id=shooting_session.id) }}" class="row-actions session-new-pass-form">
+  {{ new_pass_form.hidden_tag() }}
+  <button type="submit" class="btn">New pass</button>
+</form>
+{% endif %}
+
+{% if passes %}
+<ul class="passes-list">
+  {% for p in passes %}
+  {% set ps = pass_summaries[p.id] %}
+  <li>
+    <a href="{{ url_for('passes.pass_detail', pass_id=p.id) }}">
+      Pass {{ p.sequence }} — {{ p.arrows_planned }} arrows
+      {% if ps.count %}
+      · {{ ps.count }} scored · {{ ps.total_rings }} rings · avg {{ '%.1f'|format(ps.average) }}
+      {% else %}
+      · not started
+      {% endif %}
+    </a>
+    <button type="button" class="btn btn-danger btn-sm js-pass-delete-open" data-pass-delete-url="{{ url_for('passes.pass_delete', pass_id=p.id) }}" aria-label="Delete pass {{ p.sequence }}">Delete</button>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="card-muted">No passes yet. Start one when you’re on the line.</p>
+{% endif %}
+
+<div class="row-actions">
+  {% if shooting_session.status == 'active' %}
+  <form method="post" action="{{ url_for('sessions.session_complete', session_id=shooting_session.id) }}">
+    {{ complete_form.hidden_tag() }}
+    <button type="submit" class="btn btn-secondary">Mark session complete</button>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('sessions.session_reopen', session_id=shooting_session.id) }}">
+    {{ reopen_form.hidden_tag() }}
+    <button type="submit" class="btn btn-secondary">Reopen session</button>
+  </form>
+  {% endif %}
+  <a class="btn btn-secondary" href="{{ url_for('sessions.session_list') }}">All sessions</a>
+  <form id="session-delete-form" method="post" action="{{ url_for('sessions.session_delete', session_id=shooting_session.id) }}" class="session-delete-form">
+    {{ delete_form.hidden_tag() }}
+  </form>
+  <button type="button" class="btn btn-danger session-delete-open" id="session-delete-open" aria-haspopup="dialog" aria-controls="session-delete-modal">Delete session</button>
+</div>
+
+<div class="modal-backdrop" id="session-delete-modal" hidden role="presentation">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="session-delete-title" tabindex="-1">
+    <h2 class="modal-title" id="session-delete-title">Delete this session?</h2>
+    <p class="modal-body">This removes the session, all passes, and all scores. Pass photos will be deleted. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="session-delete-cancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="session-delete-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+{% include "passes/_pass_delete_modal.html" %}
+{% endblock %}

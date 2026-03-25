@@ -1,0 +1,8 @@
+{# Archery: 0 is recorded as numeric but shown as M (miss). #}
+{% macro ring_label(value) -%}
+{%- if value == 0 -%}M{%- else -%}{{ value }}{%- endif -%}
+{%- endmacro %}
+
+{% macro ring_axis_label(i) -%}
+{%- if i == 0 -%}M{%- else -%}{{ i }}{%- endif -%}
+{%- endmacro %}

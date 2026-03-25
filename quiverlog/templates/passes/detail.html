@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Pass {{ pass_row.sequence }} — QuiverLog{% endblock %}
+{% block body %}
+<h1>Pass {{ pass_row.sequence }}</h1>
+<p class="small"><a href="{{ url_for('sessions.session_detail', session_id=shooting_session.id) }}">← {{ shooting_session.label_with_date }}</a>
+  · {% if shooting_session.venue == 'indoor' %}Indoor{% else %}Outdoor{% endif %}</p>
+
+<div id="js-pass-summary-mount">
+{% include "passes/_pass_summary_card.html" %}
+</div>
+
+<div id="js-pass-this-pass-mount">
+{% include "passes/_this_pass_histogram.html" %}
+</div>
+
+{% if not scoring_done and shooting_session.status == 'active' %}
+<p><a class="btn btn-block" href="{{ url_for('passes.pass_score', pass_id=pass_row.id) }}">Score arrows</a></p>
+{% elif shooting_session.status == 'active' %}
+<p><a class="btn btn-secondary btn-block" href="{{ url_for('passes.pass_score', pass_id=pass_row.id) }}">Edit Pass</a></p>
+{% endif %}
+
+<h2>Rings</h2>
+<div id="js-ring-list-root">
+{% set ring_list_extra_class = '' %}
+{% set ring_delete_mode = '' %}
+{% include "passes/_ring_list_block.html" %}
+</div>
+
+{% if shooting_session.status == 'active' %}
+<h2>Arrows for this pass</h2>
+<form method="post" action="{{ url_for('passes.pass_update_arrows', pass_id=pass_row.id) }}" class="card">
+  {{ arrows_form.hidden_tag() }}
+  <div class="field">
+    {{ arrows_form.arrows_planned.label(class="label") }}
+    {{ arrows_form.arrows_planned() }}
+    {% if scores %}<div class="small">Cannot go below {{ scores|length }} (already scored). Increase to shoot more on this pass.</div>{% endif %}
+  </div>
+  <button type="submit" class="btn">{{ arrows_form.submit.label.text }}</button>
+</form>
+{% endif %}
+
+<h2>Pass photo</h2>
+<div class="card">
+  {% if pass_row.photo_path %}
+  <p class="small">Current upload:</p>
+  <img class="thumb" src="{{ url_for('passes.pass_image', pass_id=pass_row.id) }}" alt="Pass photo">
+  {% else %}
+  <p class="small">Optional — snap the target after this pass.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('passes.pass_photo', pass_id=pass_row.id) }}" enctype="multipart/form-data" class="pass-photo-form">
+    {{ photo_form.hidden_tag() }}
+    <div class="file-upload">
+      <label class="btn btn-secondary file-upload-label">
+        <span class="file-upload-btn-text">Choose image</span>
+        {{ photo_form.photo() }}
+      </label>
+      <button type="submit" class="btn btn-secondary">{{ photo_form.submit.label.text }}</button>
+    </div>
+  </form>
+</div>
+
+<div class="row-actions">
+  <a class="btn btn-secondary" href="{{ url_for('sessions.session_detail', session_id=shooting_session.id) }}">Back to session</a>
+  <button type="button" class="btn btn-danger js-pass-delete-open" id="pass-delete-open" aria-haspopup="dialog" aria-controls="pass-delete-modal">Delete pass</button>
+</div>
+
+{% include "passes/_pass_delete_modal.html" %}
+{% endblock %}

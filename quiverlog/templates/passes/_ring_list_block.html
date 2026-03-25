@@ -1,0 +1,30 @@
+{# Inline fragment: ring list or empty hint. ring_delete_mode: 'score' (edit page) | '' (read-only) #}
+{% from "macros/ring_display.html" import ring_label %}
+{% if scores %}
+<ul class="pass-ring-list{{ ring_list_extra_class }}">
+  {% for sc in scores %}
+  <li class="ring-row ring-row--r{{ sc.rings }}{% if sc.rings == 10 and sc.is_inner_ten %} ring-row--x{% endif %}">
+    <span class="ring-row-value">
+      {{- ring_label(sc.rings) -}}
+      {%- if sc.rings == 10 and sc.is_inner_ten %} <span class="ring-row-x">X</span>{% endif %}
+    </span>
+    {% if ring_delete_mode %}
+    <form method="post" action="{{ url_for('passes.pass_delete_score', pass_id=pass_row.id, score_id=sc.id) }}" class="ring-remove-form ring-remove-ajax">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      {% if ring_delete_mode == 'score' %}
+      <input type="hidden" name="return_to" value="score" />
+      {% endif %}
+      <input type="hidden" name="ajax_context" value="{{ ring_delete_mode }}" />
+      <button type="submit" class="ring-remove-btn" title="Remove this arrow" aria-label="Remove this arrow">×</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% if ring_delete_mode == 'score' %}
+<p class="small score-recorded-empty">Scores you enter appear here. Use × to fix a mistake.</p>
+{% else %}
+<p class="small score-recorded-empty">No arrows recorded for this pass yet.</p>
+{% endif %}
+{% endif %}

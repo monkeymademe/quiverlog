@@ -1,0 +1,7 @@
+{% from "macros/ring_histogram.html" import ring_histogram %}
+{% if summary.count %}
+<h2>This pass</h2>
+<div class="card">
+  {{ ring_histogram(summary.histogram, summary.count, "Ring distribution (this pass)") }}
+</div>
+{% endif %}

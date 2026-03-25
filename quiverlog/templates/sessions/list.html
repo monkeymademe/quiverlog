@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sessions — QuiverLog{% endblock %}
+{% block body %}
+<h1>Shooting sessions</h1>
+<p class="card-muted">Tap a session to view passes, scores, and goals.</p>
+<a class="btn btn-block" href="{{ url_for('sessions.session_new') }}" style="margin-bottom:1rem;">New session</a>
+{% if sessions %}
+  {% for s in sessions %}
+  <a href="{{ url_for('sessions.session_detail', session_id=s.id) }}" class="card" style="display:block;text-decoration:none;color:inherit;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+      <div>
+        <strong>{{ s.label_with_date }}</strong>
+        <div class="small">{{ s.created_at.strftime('%Y-%m-%d %H:%M') }} · {% if s.venue == 'indoor' %}Indoor{% else %}Outdoor{% endif %} · {{ s.target_size }}{% if s.target_size == 'custom' and s.target_size_note %} — {{ s.target_size_note }}{% endif %} · {{ '%g'|format(s.distance_m) }} m</div>
+      </div>
+      <span class="goal-pill {% if s.status == 'completed' %}met{% endif %}">{{ s.status }}</span>
+    </div>
+  </a>
+  {% endfor %}
+{% else %}
+  <p class="card-muted">No sessions yet. Start your first log above.</p>
+{% endif %}
+{% endblock %}

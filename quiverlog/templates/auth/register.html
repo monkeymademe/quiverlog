@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register — QuiverLog{% endblock %}
+{% block body %}
+<h1>Register</h1>
+<div class="auth-frame">
+  <form method="post" class="card">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.username.label(class="label") }}
+      {{ form.username(autocomplete="username") }}
+      {% for e in form.username.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="field">
+      {{ form.password.label(class="label") }}
+      {{ form.password(autocomplete="new-password") }}
+      {% for e in form.password.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    </div>
+    <button type="submit" class="btn btn-block">{{ form.submit.label.text }}</button>
+  </form>
+</div>
+<p class="small">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+{% endblock %}

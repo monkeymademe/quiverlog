@@ -1,0 +1,29 @@
+{# Top stats on pass detail: hero rings vs possible max #}
+<div class="card pass-summary-card">
+  <p class="pass-summary-meta">
+    {{ pass_row.arrows_planned }} planned · {{ summary.count }} scored
+    {% if summary.average is not none %} · avg {{ '%.2f'|format(summary.average) }}{% endif %}
+  </p>
+  <div class="pass-summary-rings-split">
+    <div class="pass-summary-stat">
+      <div class="pass-summary-stat-label">Total rings</div>
+      <div class="pass-summary-stat-value">{{ summary.total_rings }}</div>
+      <div class="pass-summary-stat-sub">this pass</div>
+    </div>
+    <div class="pass-summary-stat-divider" aria-hidden="true"></div>
+    <div class="pass-summary-stat">
+      <div class="pass-summary-stat-label">Possible max</div>
+      <div class="pass-summary-stat-value">{{ pass_row.arrows_planned * 10 }}</div>
+    </div>
+  </div>
+  <div class="row-actions">
+    <span class="goal-pill {% if goal.has_target and goal.met %}met{% endif %}">
+      {% if goal.goal_type == 'record_average' %}Session average{% else %}Goal{% endif %}:
+      {% if goal.goal_type == 'total_arrows' %}{{ session_summary.count|int }} / {{ '%g'|format(goal.goal_value) }} arrows
+      {% elif goal.goal_type == 'session_total_rings' %}{{ session_summary.total_rings }} / {{ '%g'|format(goal.goal_value) }} rings
+      {% else %}
+        {% if session_summary.average is not none %}{{ '%.2f'|format(session_summary.average) }}{% if session_summary.count %} · {{ session_summary.count }} arrows{% endif %}{% else %}—{% endif %}
+      {% endif %}
+    </span>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+{% from "macros/ring_histogram.html" import ring_histogram %}
+{# Session detail: same hero layout as pass summary (rings vs possible max) #}
+{% set sp = namespace(planned=0) %}
+{% for p in passes %}
+{% set sp.planned = sp.planned + p.arrows_planned %}
+{% endfor %}
+{% set session_possible_max = sp.planned * 10 %}
+<div class="card pass-summary-card">
+  <p class="pass-summary-meta">
+    {{ sp.planned }} planned · {{ totals.count }} scored
+    {% if totals.average is not none %} · avg {{ '%.2f'|format(totals.average) }}{% endif %}
+  </p>
+  <div class="pass-summary-rings-split">
+    <div class="pass-summary-stat">
+      <div class="pass-summary-stat-label">Total rings</div>
+      <div class="pass-summary-stat-value">{{ totals.total_rings }}</div>
+      <div class="pass-summary-stat-sub">this session</div>
+    </div>
+    <div class="pass-summary-stat-divider" aria-hidden="true"></div>
+    <div class="pass-summary-stat">
+      <div class="pass-summary-stat-label">Possible max</div>
+      <div class="pass-summary-stat-value">{{ session_possible_max }}</div>
+    </div>
+  </div>
+  <div class="row-actions">
+    <span class="goal-pill {% if goal.has_target and goal.met %}met{% endif %}">
+      {% if goal.goal_type == 'record_average' %}Session average{% else %}Goal{% endif %}:
+      {% if goal.goal_type == 'total_arrows' %}{{ totals.count|int }} / {{ '%g'|format(goal.goal_value) }} arrows
+      {% elif goal.goal_type == 'session_total_rings' %}{{ totals.total_rings }} / {{ '%g'|format(goal.goal_value) }} rings
+      {% else %}
+        {% if totals.average is not none %}{{ '%.2f'|format(totals.average) }}{% if totals.count %} · {{ totals.count }} arrows{% endif %}{% else %}—{% endif %}
+      {% endif %}
+    </span>
+  </div>
+  {% if goal.has_target and totals.count > 0 and goal.progress_ratio is not none %}
+  <div class="progress-bar"><span style="width: {{ (goal.progress_ratio * 100)|round(1) }}%"></span></div>
+  {% endif %}
+  {% if totals.count %}
+  {{ ring_histogram(totals.histogram, totals.count, "Ring distribution (session)") }}
+  {% endif %}
+</div>

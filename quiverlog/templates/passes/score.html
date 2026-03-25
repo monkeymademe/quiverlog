@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros/ring_display.html" import ring_label %}
+{% block title %}Pass {{ pass_row.sequence }} — QuiverLog{% endblock %}
+{% block body %}
+<h1>Pass {{ pass_row.sequence }}</h1>
+<p class="small"><a href="{{ url_for('sessions.session_detail', session_id=shooting_session.id) }}">← {{ shooting_session.label_with_date }}</a>
+  · {% if shooting_session.venue == 'indoor' %}Indoor{% else %}Outdoor{% endif %}</p>
+
+<div class="card" id="score-progress-card">
+  <div style="font-size:1.25rem;font-weight:700;" id="score-progress-count">{{ filled }} / {{ planned }} arrows</div>
+  <div class="small" id="score-progress-remaining">{{ remaining }} remaining — tap a score</div>
+  {% if planned %}
+  <div class="progress-bar"><span id="score-progress-bar" style="width: {{ (filled / planned * 100)|round(1) }}%"></span></div>
+  {% endif %}
+</div>
+
+<form method="post" action="{{ url_for('passes.pass_end_early', pass_id=pass_row.id) }}" class="score-end-pass">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <button type="submit" class="btn btn-secondary btn-block">End pass</button>
+</form>
+
+<div class="score-grid">
+{% for r in range(10) %}
+<form method="post" action="{{ url_for('passes.pass_score', pass_id=pass_row.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <input type="hidden" name="rings" value="{{ r }}"/>
+  <button type="submit" class="score-btn score-btn--r{{ r }}" aria-label="{% if r == 0 %}Miss{% else %}Score {{ r }}{% endif %}">{{ ring_label(r) }}</button>
+</form>
+{% endfor %}
+<form method="post" action="{{ url_for('passes.pass_score', pass_id=pass_row.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <input type="hidden" name="rings" value="10"/>
+  <input type="hidden" name="inner_ten" value="0"/>
+  <button type="submit" class="score-btn score-btn--r10 ten" aria-label="Score 10">10</button>
+</form>
+<form method="post" action="{{ url_for('passes.pass_score', pass_id=pass_row.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <input type="hidden" name="rings" value="10"/>
+  <input type="hidden" name="inner_ten" value="1"/>
+  <button type="submit" class="score-btn score-btn--r10 ten ten-x" aria-label="Score 10 inner X">10<br><span class="score-btn-ten-x-hint">inner / X</span></button>
+</form>
+</div>
+
+<h2 class="score-recorded-heading">Recorded</h2>
+<div id="js-ring-list-root">
+{% set ring_list_extra_class = ' score-page-ring-list' %}
+{% set ring_delete_mode = 'score' %}
+{% include "passes/_ring_list_block.html" %}
+</div>
+{% endblock %}

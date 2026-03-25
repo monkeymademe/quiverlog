@@ -1,0 +1,29 @@
+{# Archived copy of the Jinja macro (formerly templates/macros/target_face.html). Not included in any template. #}
+{% from "macros/ring_display.html" import ring_label %}
+{% macro target_face(last_ring=None) %}
+{# Standard outdoor target: outside-in ring 1 (white) to 10 (gold). Equal radial width. #}
+{% set cx, cy = 110, 110 %}
+{% set colors = [
+  '#f4f4f4', '#f4f4f4',
+  '#1a1a1a', '#1a1a1a',
+  '#2d7dd9', '#2d7dd9',
+  '#c62828', '#c62828',
+  '#d4af00', '#e8c100'
+] %}
+<svg class="target-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="0" y="0" width="220" height="220" fill="#0f1419"/>
+  {% for i in range(10) %}
+  {% set r = (10 - i) * 10 %}
+  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}"
+    fill="{{ colors[i] }}"
+    stroke="#0d0d0d"
+    stroke-width="0.6"/>
+  {% endfor %}
+  <circle cx="{{ cx }}" cy="{{ cy }}" r="80" fill="none" stroke="#eaeaea" stroke-width="1.2"/>
+  <line x1="{{ cx - 5 }}" y1="{{ cy }}" x2="{{ cx + 5 }}" y2="{{ cy }}" stroke="#111" stroke-width="1.2"/>
+  <line x1="{{ cx }}" y1="{{ cy - 5 }}" x2="{{ cx }}" y2="{{ cy + 5 }}" stroke="#111" stroke-width="1.2"/>
+</svg>
+{% if last_ring is not none %}
+<p class="small" style="text-align:center;margin-top:0.35rem;">Last shot: <strong>{{ ring_label(last_ring) }}</strong></p>
+{% endif %}
+{% endmacro %}

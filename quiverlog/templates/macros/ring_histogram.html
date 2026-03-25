@@ -1,0 +1,32 @@
+{# Shared ring histogram: hist keys "0".."9", "10", "10x"; count = total arrows for percentages. #}
+{% macro ring_histogram(hist, count, chart_title="Ring distribution") %}
+<div class="histogram" title="{{ chart_title }}">
+  {% set bins = [
+    ('0', 'M', '0'),
+    ('1', '1', '1'),
+    ('2', '2', '2'),
+    ('3', '3', '3'),
+    ('4', '4', '4'),
+    ('5', '5', '5'),
+    ('6', '6', '6'),
+    ('7', '7', '7'),
+    ('8', '8', '8'),
+    ('9', '9', '9'),
+    ('10', '10', '10'),
+    ('10x', '10X', '10x'),
+  ] %}
+  {% for key, label, css in bins %}
+    {% set c = hist.get(key, 0) %}
+    {% set h = (c / count * 100) if count else 0 %}
+    {% set pct = (h | round(0)) | int %}
+    <div class="histogram-col">
+      <span class="histogram-count" title="{{ c }} arrow{% if c != 1 %}s{% endif %} ({{ pct }}%)" aria-label="{{ label }}: {{ c }} arrows, {{ pct }} percent">{{ c }}</span>
+      <div class="histogram-bar-track">
+        <span class="ring-hist ring-hist--r{{ css }}" style="height: {{ [(h * 0.6 + 8)|float, 100.0]|min }}%;"></span>
+      </div>
+      <span class="histogram-label">{{ label }}</span>
+    </div>
+  {% endfor %}
+</div>
+<div class="small">Each column is one ring value; the number on top is how many arrows hit that ring. <strong>10X</strong> is inner / technical 10.</div>
+{% endmacro %}
